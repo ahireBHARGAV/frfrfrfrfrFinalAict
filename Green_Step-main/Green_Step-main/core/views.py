@@ -1,4 +1,4 @@
-#iiii
+
 import os
 from datetime import datetime
 
@@ -29,7 +29,6 @@ from PIL import Image
 GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '')
 if GEMINI_API_KEY:
     genai.configure(api_key=GEMINI_API_KEY)
-
 
 # ─── AUTH VIEWS ────────────────────────────────────────────────────────────────
 
@@ -306,8 +305,11 @@ def log_activity(request):
                         category=category,
                         value=float_val
                     )
-            except (Category.DoesNotExist, ValueError):
-                pass
+            # THE FIX: Stop silently failing. Send an error message to the frontend!
+            except Category.DoesNotExist:
+                messages.error(request, f"CRITICAL: Cannot find category '{cat_name}' in the database! Please check Admin Panel spelling.")
+            except Exception as e:
+                messages.error(request, f"System error while saving {cat_name}: {str(e)}")
 
         return redirect('dashboard')
 

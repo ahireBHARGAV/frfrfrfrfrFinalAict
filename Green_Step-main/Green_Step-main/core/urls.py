@@ -30,5 +30,6 @@ urlpatterns = [
     path('export-pdf/', views.export_pdf, name='export_pdf'),
     path('export-manager-pdf/', views.export_manager_pdf, name='export_manager_pdf'),
     path('delete-entry/<int:entry_id>/', views.delete_entry, name='delete_entry'),
+ 
 
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

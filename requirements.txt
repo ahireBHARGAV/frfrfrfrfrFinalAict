@@ -1,6 +1,0 @@
-django>=5.2
-xhtml2pdf
-google-generativeai
-Pillow
-reportlab
-python-dotenv

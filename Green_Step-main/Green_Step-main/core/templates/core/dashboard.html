@@ -79,7 +79,7 @@
     <div class="flex flex-col md:flex-row md:justify-between md:items-end gap-4">
         <div>
             <h1 class="text-4xl font-black text-slate-900 tracking-tight">Personal Operational Impact</h1>
-            <p class="text-slate-500 font-medium mt-1">Developer Node: {{ request.user.username }}</p>
+            <p class="text-slate-500 font-medium mt-1">Developer: {{ request.user.username }}</p>
         </div>
         
         <a href="{% url 'export_pdf' %}" class="bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-4 rounded-3xl shadow-xl transition-all font-bold whitespace-nowrap">
@@ -137,9 +137,9 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <script>
-    // ----------------------------------------------------
-    // MANAGER SCRIPT
-    // ----------------------------------------------------
+    
+    // IDHAR MANAGER SCRIPT LIKHO
+    
     const billInput = document.getElementById('billInput');
     if (billInput) {
         billInput.addEventListener('change', function (e) {
@@ -158,9 +158,7 @@
         });
     }
 
-    // ----------------------------------------------------
-    // DEVELOPER SCRIPT
-    // ----------------------------------------------------
+    // IDHAR DEVELOPER SCRIPT LIKHO 
     document.addEventListener("DOMContentLoaded", function() {
         const logRows = document.querySelectorAll('.log-row');
         
@@ -191,7 +189,15 @@
                         labels: Object.keys(categoryTotals),
                         datasets: [{
                             data: Object.values(categoryTotals),
-                            backgroundColor: ['#16a34a', '#4f46e5', '#eab308', '#ec4899', '#06b6d4'],
+                          backgroundColor: [
+    '#16a34a', // Green
+    '#4f46e5', // Indigo
+    '#eab308', // Yellow
+    '#ec4899', // Pink
+    '#06b6d4', // Cyan
+    '#f97316', // Orange
+    '#8b5cf6'  // Purple
+],
                             borderWidth: 0,
                             hoverOffset: 4
                         }]

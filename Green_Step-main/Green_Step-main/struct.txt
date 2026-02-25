@@ -1,45 +1,63 @@
-# GreenStep Project Structure
+# GreenStep Detailed Project Structure
 
-This is a standard Django project. Below is an outline of the key directories and their purpose:
+GreenStep is a Django-based web application tailored for internal corporate sustainability tracking. The application allows employees to log their carbon-emitting activities and allows managers to view organization-wide emission metrics.
 
-```
-Green_Step-main/
-│
-├── green_step/          (Main Django Project Configuration)
-│   ├── settings.py      # Global settings, apps, middleware, databases.
-│   └── urls.py          # Master URL router (routes to core/urls.py).
-│
-├── core/                (Main Application containing the business logic)
-│   ├── models.py        # Database schema (User Profiles, Bills, Carbon Categories).
-│   ├── views.py         # The logic processing requests and rendering templates.
-│   ├── urls.py          # App-specific URL routes.
-│   └── templates/core/  # Contains all the HTML markup files.
-│       ├── base.html              # The master layout wrapper containing the sidebar/nav.
-│       ├── dashboard.html         # Main dashboard landing page.
-│       ├── manager_dashboard.html # Manager-specific expenditure analysis.
-│       ├── log_activity.html      # Employee interface to log entries.
-│       └── ...                    # Other templates (login, register, history, etc).
-│
-├── media/               (Uploaded Files)
-│   └── bills/           # Images of utility bills uploaded for Gemini Analysis.
-│
-├── db.sqlite3           # Local development database.
-└── .env                 # Environment variables (API Keys, Secrets).
-```
+Below is a detailed breakdown of the complete project structure and the purpose of each directory and file.
 
----
+## Root Directory (`Green_Step-main/`)
 
-## Dashboard Architecture Explained
+This is the main project wrapper containing the core Django project and environment configurations.
 
-The application dynamically decides what a user sees based on their role (`is_staff`).
+*   `manage.py`: The command-line utility for administrative tasks in Django (e.g., running the server, making migrations, creating superusers).
+*   `db.sqlite3`: The local SQLite database containing all the application data (Users, Activity Logs, Bills, Categories).
+*   `requirements.txt`: Lists all Python dependencies required to run the project.
+*   `.env`: Environment variables file storing sensitive information such as the Gemini API KEY (`GEMINI_API_KEY`) and Django Secret Key.
+*   `README.md`: Project documentation and setup instructions.
+*   `struct.txt`: This file, documenting the project structure.
+*   `plan.tsx`: Design plan containing UI mockups and component structures.
+*   `venv/`: The Python virtual environment isolating the project dependencies.
 
-### 1. Admin / Manager Dashboards
-The manager dashboard experience is actually spread across TWO main pages:
-- **Organization Oversight (Landing Page):** Uses `core/templates/core/dashboard.html`. When an admin logs in, Django renders the `{% if is_manager %}` block in this file, which shows the Organization Oversight stats, combined impact, and the AI bill upload utility. 
-- **Expenditure Analysis (Staff Profile Icon):** Uses `core/templates/core/manager_dashboard.html`. This page is exclusively for managers to view individual developer reports and carbon impact per person.
+## 1. Project Configuration (`green_step/`)
 
-### 2. Normal User / Employee Dashboard
-The employee dashboard only uses ONE main page:
-- **Personal Impact (Landing Page):** Uses `core/templates/core/dashboard.html`. When a normal employee logs in, Django renders the `{% else %}` block in this file. This shows the developer's personal carbon impact, efficiency tips, and their recent activity logs. 
+This directory acts as the main configuration hub for the entire Django project.
 
-**Summary:** The `dashboard.html` file is a "smart" view that serves as the entry page for EVERYONE, but completely changes its content based on whether the logged-in user is an admin or a normal employee.
+*   `settings.py`: Contains global configuration settings. This includes installed apps, middleware, database connection details, static/media file paths, and authentication settings.
+*   `urls.py`: The master URL router. It directs incoming HTTP requests to the appropriate app-level `urls.py` (primarily directing to `core/urls.py`).
+*   `wsgi.py` & `asgi.py`: Entry points for web servers to serve the application in synchronous (WSGI) or asynchronous (ASGI) deployment environments.
+
+## 2. Main Application (`core/`)
+
+The `core` application contains all the business logic, database models, and view controllers for the GreenStep project.
+
+### Core Logic Files:
+*   `models.py`: Defines the database schema using Django's ORM. Key models include:
+    *   `Profile`: Extends the default User model to handle role-base access (Manager vs. Employee).
+    *   `Category`: Types of activities (e.g., transport, electricity).
+    *   `EcoActivity`: Logs of employee actions and their calculated carbon emissions.
+    *   `UtilityBill`: Records of uploaded bills for AI analysis.
+*   `views.py`: Contains the logic for processing user requests, retrieving data from models, communicating with the external APIs (like Gemini for bill parsing), and rendering HTML templates.
+*   `urls.py`: Maps specific URL endpoints to the functions/classes defined in `views.py` (e.g., routing `/dashboard/` to the dashboard view).
+*   `forms.py`: Defines Django Forms for handling user input validation natively, such as uploading bills or logging new eco-activities.
+*   `admin.py`: Registers models so they can be viewed, added, and edited via the built-in Django Admin panel.
+*   `services.py` & `utils.py`: Helper functions or external service integrations (e.g., logic isolating the Gemini AI API calls for utility bill parsing).
+*   `tests.py`: Contains unit tests to ensure stability and correctness of models and views.
+
+### Templates (`core/templates/core/`):
+This folder contains all the HTML templates rendered by views. The UI dynamically adjusts based on user roles (RBAC).
+
+*   `base.html`: The master layout wrapper. It contains the sidebar navigation, top header, and common scripts/styles used across all pages, which other templates extend.
+*   `landing.html`: The initial landing page before a user authenticates.
+*   `login.html` & `register.html`: Standard user authentication pages.
+*   `dashboard.html`: The main dashboard page. Crucially, this is a **smart view**. It leverages Django template tags (like `{% if is_manager %}`) to show Organization Oversight to managers and Personal Impact metrics to regular employees.
+*   `manager_dashboard.html`: Exclusively for managers, providing a detailed breakdown of expenditures, analytics, and individual developer reports.
+*   `log_activity.html`: The interface for employees to manually log their carbon-emitting activities.
+*   `audit_report.html`: Used to generate and view structured compliance, CSR, or emission audit reports.
+*   `bill_history.html`: Displays a history of all uploaded utility bills for a profile.
+*   `history.html`: Displays a logged history of an employee's activities.
+*   `trends.html`: Visualizes carbon emission data trends over time utilizing charts.
+
+## 3. Media Directory (`media/`)
+
+Handles all user-uploaded dynamic content.
+
+*   `bills/`: Contains the raw image files (JPEGs, PNGs) of utility bills uploaded by users. These images are stored here before being processed by AI to extract emission data.

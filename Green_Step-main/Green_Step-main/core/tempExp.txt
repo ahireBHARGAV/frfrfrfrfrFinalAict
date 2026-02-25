@@ -1,0 +1,163 @@
+# GreenStep Templates Explanation
+
+Below is a detailed breakdown of all HTML templates located in `core/templates/core/`. This document explains their use cases, routes, associated views, and provides key code snippets for context.
+
+---
+
+## 1. `base.html`
+**Use Case:** The master layout wrapper for the entire application. It contains the standard HTML boilerplates, importing CSS/JS libraries (Tailwind, FontAwesome), and defines the sidebar navigation and top header. All other dashboard pages inherit from this file.
+**Route:** N/A (Inherited by other templates)
+**Code Snippet:**
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Imports -->
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="...">
+    <!-- Sidebar Navigation -->
+    <nav>...</nav>
+    
+    <!-- Main Content Area to be overridden -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>
+```
+
+---
+
+## 2. `dashboard.html`
+**Use Case:** The primary landing page after logging in. This is a "smart template" that completely changes its UI based on the user's role using `{% if is_manager %}`.
+- **For Managers:** Shows organization-wide metrics, combined CO2 totals, and the "AI Audit Scanner" widget to upload utility bills.
+- **For Employees:** Shows personal CO2 impact metrics, recent activity logs, and a personalized AI tip.
+**Route:** `/`
+**View Name:** `dashboard` (in `core/views.py`)
+**Code Snippet (Conditional Logic):**
+```html
+{% extends 'core/base.html' %}
+{% block content %}
+    {% if is_manager %}
+        <!-- Manager View: Organization Oversight -->
+        <h2>Organization Oversight</h2>
+        <!-- Form to upload bills -->
+        <form action="{% url 'dashboard' %}" method="POST" enctype="multipart/form-data">...</form>
+    {% else %}
+        <!-- Employee View: Personal Impact -->
+        <h2>Your Carbon Footprint</h2>
+        <p>Total: {{ metrics.total }} kg CO2</p>
+    {% endif %}
+{% endblock %}
+```
+
+---
+
+## 3. `manager_dashboard.html`
+**Use Case:** An exclusive page for Managers (accessible via the user profile icon in the UI). It lists all developers and their individual total carbon footprints in a table format, allowing managers to see who is emitting the most. It also includes the AI bill scanner.
+**Route:** `/manager-oversight/`
+**View Name:** `manager_panel` (in `core/views.py`)
+**Code Snippet:**
+```html
+{% extends 'core/base.html' %}
+{% block content %}
+    <h2>Expenditure Analysis</h2>
+    <table>
+        {% for user in reports %}
+            <tr>
+                <td>{{ user.username }}</td>
+                <td>{{ user.total_carbon }} kg</td>
+            </tr>
+        {% endfor %}
+    </table>
+{% endblock %}
+```
+
+---
+
+## 4. `log_activity.html`
+**Use Case:** The form interface where normal employees manually log their daily activities (Commute mode/distance, Hours worked, vCPU Cloud Hours).
+**Route:** `/log-activity/`
+**View Name:** `log_activity` (in `core/views.py`)
+**Code Snippet:**
+```html
+{% extends 'core/base.html' %}
+{% block content %}
+    <form method="POST">
+        {% csrf_token %}
+        <!-- Inputs for commute, office hours, cloud hours -->
+        <input type="number" name="commute_dist" placeholder="Distance in km">
+        <button type="submit">Log Activity</button>
+    </form>
+{% endblock %}
+```
+
+---
+
+## 5. `bill_history.html`
+**Use Case:** An archive page for managers to see all previously uploaded utility bills that were analyzed by the Gemini AI, including the extracted units and carbon impact.
+**Route:** `/bill-audit-history/`
+**View Name:** `bill_history` (in `core/views.py`)
+**Code Snippet:**
+```html
+{% extends 'core/base.html' %}
+{% block content %}
+    <h2>Bill Audit Vault</h2>
+    {% for bill in bills %}
+        <div>
+            <p>{{ bill.bill_type }} - {{ bill.extracted_value }} units</p>
+            <img src="{{ bill.bill_image.url }}">
+        </div>
+    {% endfor %}
+{% endblock %}
+```
+
+---
+
+## 6. `trends.html`
+**Use Case:** Displays visual charts (line graphs/bar charts using Chart.js) representing carbon emission trends over months. Managers see organization-wide trends (devs + bills), while employees see their personal trends.
+**Route:** `/trends/`
+**View Name:** `monthly_trends` (in `core/views.py`)
+**Code Snippet:**
+```javascript
+// Render Chart.js using Django context variables
+const ctx = document.getElementById('trendChart').getContext('2d');
+new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: {{ labels|safe }},
+        datasets: [{
+            data: {{ values|safe }},
+            label: 'CO2 Emissions'
+        }]
+    }
+});
+```
+
+---
+
+## 7. `history.html`
+**Use Case:** A simple page for normal employees to view a tabular list of their past logged activities (e.g., specific commutes or cloud sessions logged).
+**Route:** `/history/`
+**View Name:** `history` (in `core/views.py`)
+
+---
+
+## 8. `audit_report.html`
+**Use Case:** A hidden HTML template strictly used for generating downloadable PDF reports (via ReportLab/XHTML2PDF). It structures the layout of the employee's personal carbon audit report.
+**Route:** `/export-pdf/` (Triggers download, does not render as a webpage)
+**View Name:** `export_pdf` (in `core/views.py`)
+
+---
+
+## 9. `landing.html`
+**Use Case:** The public-facing entry page shown to unauthenticated users explaining the GreenStep product.
+**Route:** N/A (Handled via login redirects/middleware usually)
+
+---
+
+## 10. `login.html` & `register.html`
+**Use Case:** Standard Django authentication forms for signing in and creating an account. Includes fields for username, password, and department selection for registration.
+**Routes:** `/login/` and `/register/`
+**View Names:** `login_view` and `register_view` (in `core/views.py`)

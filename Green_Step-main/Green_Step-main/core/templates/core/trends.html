@@ -10,8 +10,7 @@
                 <span class="text-gradient">Trends</span>
             </h1>
             <p class="text-slate-500 font-medium mt-1">
-                {% if user.is_staff %}Corporate ESG Intelligence Overview{% else %}Emission history for {{ user.username
-                }}{% endif %}
+                {% if user.is_staff %}Corporate ESG Intelligence Overview{% else %}Emission history for {{ user.username }}{% endif %}
             </p>
         </div>
         {% if user.is_staff %}
